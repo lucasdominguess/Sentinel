@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Contracts\Services\AcaoServiceInterface;
+use App\Contracts\Services\AnaliseCarteiraServiceInterface;
 use App\Contracts\Services\CarteiraServiceInterface;
 use App\Contracts\Services\MovimentacaoServiceInterface;
 use App\Contracts\Services\ColetaServiceInterface;
@@ -12,13 +13,17 @@ use App\Enums\TipoAtivo;
 use App\Enums\TipoMovimentacao;
 use App\Http\Requests\AcaoUpdateRequest;
 use App\Http\Requests\AdicionarTicketRequest;
+use App\Http\Requests\AnaliseRequest;
 use App\Http\Requests\CarteiraRequest;
 use App\Http\Requests\EvolucaoRequest;
 use App\Http\Requests\MovimentacaoCreateRequest;
 use App\Http\Requests\MovimentacaoUpdateRequest;
 use App\Models\Acao;
 use App\Models\Movimentacao;
+use App\Services\AnaliseCarteiraService;
+use App\Services\Telegram\BannerAnalise;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
 
@@ -31,6 +36,7 @@ class PainelController extends Controller
         private MovimentacaoServiceInterface $movimentacaoService,
         private ColetaServiceInterface $coletaService,
         private CarteiraServiceInterface $carteiraService,
+        private AnaliseCarteiraServiceInterface $analiseService,
     ) {}
 
     public function index(): View
@@ -146,6 +152,31 @@ class PainelController extends Controller
             'pedido' => $intervalo,
             'calendario' => $this->carteiraService->calendario(),
         ]);
+    }
+
+    public function analise(AnaliseRequest $request, BannerAnalise $banner): View
+    {
+        $filtro = $request->filtro();
+        $analise = $this->analiseService->analise($filtro['periodo'], $filtro['data']);
+
+        return view('carteira.analise', [
+            'analise' => $analise,
+            'titulo' => $banner->titulo($analise),
+            'subtitulo' => $analise['vazio'] ? null : $banner->subtitulo($analise),
+            'periodos' => AnaliseCarteiraService::PERIODOS,
+            'escolhida' => $filtro['data'],
+            'calendario' => $this->carteiraService->calendario(),
+        ]);
+    }
+
+    // Prévia do banner do Telegram (o mesmo SVG que vira PNG no comando)
+    public function bannerAnalise(AnaliseRequest $request, BannerAnalise $banner): Response
+    {
+        $filtro = $request->filtro();
+        $analise = $this->analiseService->analise($filtro['periodo'], $filtro['data']);
+        abort_if($analise['vazio'], 404, 'Sem pregões no período.');
+
+        return response($banner->svg($analise), 200, ['Content-Type' => 'image/svg+xml; charset=UTF-8']);
     }
 
     public function movimentacoesIndex(): View

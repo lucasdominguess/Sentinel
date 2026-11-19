@@ -19,6 +19,7 @@ export default defineConfig({
                 'resources/js/pages/carteira.js',
                 'resources/css/pages/evolucao.css',
                 'resources/js/pages/evolucao.js',
+                'resources/css/pages/analise.css',
                 'resources/js/components/date-picker.js',
                 'resources/css/pages/acoes-index.css',
                 'resources/js/pages/acoes-index.js',

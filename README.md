@@ -121,6 +121,32 @@ Quanto a carteira rendeu num período, separando o dinheiro aplicado do resultad
 - **Contribuição por ativo:** quanto cada ativo ganhou ou perdeu no período, com barra
   divergente. A soma das linhas fecha com o ganho total.
 
+#### Análise diária, semanal e mensal — `/carteira/analise`
+O resumo que vai no Telegram, também em tela. Botões **Diária | Semanal | Mensal** e
+calendário de referência (`?periodo=semana&data=2026-11-12`).
+
+- **Períodos fechados:** diária = último pregão até a data; semanal = **segunda a sexta** da
+  semana da data; mensal = **dia 1 ao último dia** do mês. Pedido no meio do período, vai até a
+  data e marca "período em andamento".
+- **Indicadores:** resultado do período (ganho de mercado em R$ e rentabilidade TWR), patrimônio,
+  **valorização contra o preço médio** (R$ e %), compras − vendas e lucro realizado.
+- **Maiores altas / quedas** (3 de cada) e **lista por ativo**: preço médio, fechamento,
+  resultado no período e acumulado contra o preço médio.
+- **Prévia do banner:** `/carteira/analise/banner.svg?periodo=…&data=…` mostra o mesmo SVG que
+  vira PNG no Telegram.
+- Mesmos números das outras telas: a diária fecha com a "variação do dia" de Meus ativos e a
+  semanal/mensal com a Evolução no mesmo intervalo (vem de `CarteiraService::evolucao()`).
+
+#### Banner no Telegram — `php artisan carteira:analise-telegram {dia|semana|mes}`
+Gera o banner (SVG em Blade → PNG pelo `rsvg-convert`) e envia por `sendPhoto`, com o resumo em
+texto na legenda. Sem o conversor, ou se ele falhar, envia só o texto.
+
+- `--data=Y-m-d` (padrão: hoje no fuso da B3), `--dry-run` (só gera em `storage/app/telegram/`
+  e mostra a legenda), `--texto` (sem imagem), `--sem-espera` (não aguarda coleta em andamento).
+- A diária não sai em dia sem pregão (feriado). Antes de ler os fechamentos, o comando espera
+  até 10 min se houver uma coleta em andamento (`coletas.fim` nulo).
+- Agendado no **scheduler do Laravel** (`routes/console.php`), uma rotina por período — ver §5.3.
+
 #### Movimentações — `/movimentacoes`
 Livro de registros da carteira (compras e vendas).
 
@@ -352,6 +378,27 @@ Em produção, o `fetch_stocks.py` roda no **cron do servidor** a cada 15 minuto
 A última execução do dia precisa ser **depois das 18h** para gravar o fechamento definitivo.
 Exemplo de crontab em `scripts/python/README.md`.
 
+A **análise no Telegram** usa o **scheduler do Laravel** (fuso `America/Sao_Paulo`), com três
+rotinas independentes em `routes/console.php`:
+
+| Rotina | Quando | Período |
+| --- | --- | --- |
+| `analise-telegram-diaria` | dias úteis, 19h45 | último pregão |
+| `analise-telegram-semanal` | sextas, 19h50 | segunda a sexta |
+| `analise-telegram-mensal` | último dia do mês, 19h55 | dia 1 ao último dia |
+
+Ficam depois das 19h30 porque é a última coleta do cron. O servidor precisa de uma linha
+no crontab para o scheduler e do pacote `librsvg2-bin` (mais uma fonte com ▲/▼, ex.:
+`fonts-dejavu-core`):
+
+```cron
+* * * * * cd /CAMINHO/Sentinel && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Variáveis no `.env`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (id numérico ou `@canal`; num canal,
+o bot precisa ser administrador) e, se preciso, `RSVG_CONVERT_BIN`. O nome antigo
+`TELEGRAM_API_KEY` ainda é aceito.
+
 ### 5.4 Sincronização dev → produção
 
 Ativos e movimentações cadastrados no desenvolvimento vão para o servidor por CSV:
@@ -381,6 +428,8 @@ depois de importar.
 | `GET /acoes/{acao}` | `painel.show` | Detalhe do ativo |
 | `GET /carteira` | `painel.carteira` | Meus ativos (`?data=Y-m-d` para a foto do dia) |
 | `GET /carteira/evolucao` | `painel.carteira.evolucao` | Evolução do patrimônio (`?periodo=` ou `?de=&ate=`) |
+| `GET /carteira/analise` | `painel.carteira.analise` | Análise diária/semanal/mensal (`?periodo=dia\|semana\|mes&data=`) |
+| `GET /carteira/analise/banner.svg` | `painel.carteira.analise.banner` | Prévia do banner do Telegram |
 | `GET /movimentacoes` | `painel.movimentacoes.index` | Lista de movimentações |
 | `GET·POST /movimentacoes/registrar` | `painel.movimentacoes.create` · `.store` | Registrar compra/venda |
 | `GET /movimentacoes/{movimentacao}/editar` | `painel.movimentacoes.edit` | Editar |

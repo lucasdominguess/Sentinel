@@ -35,6 +35,10 @@ use App\Contracts\Repositories\MovimentacaoRepositoryInterface;
 use App\Repositories\MovimentacaoRepository;
 use App\Contracts\Services\CarteiraServiceInterface;
 use App\Services\CarteiraService;
+use App\Contracts\Services\AnaliseCarteiraServiceInterface;
+use App\Services\AnaliseCarteiraService;
+use App\Contracts\Services\TelegramServiceInterface;
+use App\Services\Telegram\TelegramService;
 use App\Contracts\Repositories\CotacaoDiariaRepositoryInterface;
 use App\Repositories\CotacaoDiariaRepository;
 use App\Contracts\Services\ColetaServiceInterface;
@@ -117,6 +121,14 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             CarteiraServiceInterface::class,
             CarteiraService::class
+        );
+        $this->app->bind(
+            AnaliseCarteiraServiceInterface::class,
+            AnaliseCarteiraService::class
+        );
+        $this->app->bind(
+            TelegramServiceInterface::class,
+            TelegramService::class
         );
         $this->app->bind(
             CotacaoDiariaRepositoryInterface::class,

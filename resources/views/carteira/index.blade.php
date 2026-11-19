@@ -96,6 +96,7 @@
             </p>
         </div>
         <div class="page-header__actions">
+            <a class="btn btn-ghost" href="{{ route('painel.carteira.analise') }}">Análise</a>
             <a class="btn btn-ghost" href="{{ route('painel.movimentacoes.index') }}">Movimentações</a>
             <a class="btn btn-primary" href="{{ route('painel.movimentacoes.create') }}"><span aria-hidden="true">+</span> Registrar movimentação</a>
         </div>

@@ -20,6 +20,8 @@
 <form {{ $attributes->merge(['class' => 'datepicker']) }} method="GET" action="{{ $action }}"
       data-datepicker data-mode="{{ $range ? 'range' : 'single' }}"
       data-min="{{ $min }}" data-max="{{ $max }}" data-pregoes='@json(array_values($pregoes))'>
+  {{-- Slot opcional: campos ocultos que acompanham a data no GET (ex.: periodo) --}}
+  {{ $slot }}
   <div class="datepicker__fallback">
     @if ($range)
       <input class="input" type="date" name="de" value="{{ $de }}" min="{{ $min }}" max="{{ $max }}" aria-label="Data inicial" required>

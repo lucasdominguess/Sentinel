@@ -30,6 +30,7 @@ coletor Python no mesmo repositório e no mesmo banco.
 - **Build de assets:** Vite 7 (`laravel-vite-plugin`). Tailwind 4 está no scaffold (`resources/css/app.css`), mas **nenhum layout carrega** — não use classes Tailwind
 - **Coletor:** Python 3 em `scripts/python/` — `yfinance`, `psycopg2-binary`, `python-dotenv` (`pyTelegramBotAPI` instalado, ainda sem uso)
 - **Agendamento da coleta:** cron do servidor (não o scheduler do Laravel), a cada 15 min em dias úteis
+- **Agendamento da análise no Telegram:** scheduler do Laravel (`schedule:run` no cron), uma rotina por período
 - **API:** respostas via `App\Helpers\ApiResponse`; L5-Swagger instalado, sem anotações nas rotas do Sentinel
 - **Autenticação:** JWT (`tymon/jwt-auth`) + Sanctum vêm do template e **não protegem** as rotas do Sentinel (painel pessoal)
 - **Testes:** **PHPUnit 11** (`./vendor/bin/phpunit`) — este projeto **não usa Pest**
@@ -143,6 +144,7 @@ php artisan postman:generate
 | Monitores (Ações/FIIs/ETFs) | `resources/views/acoes/index.blade.php`, `components/asset-card`, `asset-row`, `sparkline`, `range-bar` |
 | Meus ativos / foto do dia | `resources/views/carteira/index.blade.php`, `CarteiraService::fotoDoDia`, `MovimentacaoService::posicoes` |
 | Evolução do patrimônio | `resources/views/carteira/evolucao.blade.php`, `components/evolucao-chart`, `CarteiraService::evolucao` |
+| Análise diária/semanal/mensal + Telegram | `AnaliseCarteiraService`, `resources/views/carteira/analise.blade.php`, `Services/Telegram/BannerAnalise` + `views/telegram/banner.blade.php`, comando `carteira:analise-telegram`, agenda em `routes/console.php` |
 | Compras e vendas | `MovimentacaoService`, `Services/Carteira/LivroCarteira`, `resources/views/movimentacoes/*` |
 | Fechamentos diários | `CotacaoDiariaRepository` |
 | Calendário | `components/date-picker.blade.php` + `resources/js/components/date-picker.js` |

@@ -37,6 +37,7 @@
         </div>
         <div class="page-header__actions">
             <a class="btn btn-ghost" href="{{ route('painel.carteira') }}">Meus ativos</a>
+            <a class="btn btn-ghost" href="{{ route('painel.carteira.analise') }}">Análise</a>
         </div>
     </section>
 

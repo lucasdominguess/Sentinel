@@ -13,6 +13,8 @@ Route::get('/porcentagem', [PainelController::class, 'porcentagem'])->name('pain
 // Carteira — movimentações (compra/venda) e posição consolidada
 Route::get('/carteira', [PainelController::class, 'carteira'])->name('painel.carteira');
 Route::get('/carteira/evolucao', [PainelController::class, 'evolucao'])->name('painel.carteira.evolucao');
+Route::get('/carteira/analise', [PainelController::class, 'analise'])->name('painel.carteira.analise');
+Route::get('/carteira/analise/banner.svg', [PainelController::class, 'bannerAnalise'])->name('painel.carteira.analise.banner');
 Route::get('/movimentacoes', [PainelController::class, 'movimentacoesIndex'])->name('painel.movimentacoes.index');
 Route::get('/movimentacoes/registrar', [PainelController::class, 'formMovimentacao'])->name('painel.movimentacoes.create');
 Route::post('/movimentacoes/registrar', [PainelController::class, 'storeMovimentacao'])->name('painel.movimentacoes.store');

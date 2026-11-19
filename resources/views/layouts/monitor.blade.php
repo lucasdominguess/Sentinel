@@ -46,6 +46,7 @@
         <a href="{{ route('painel.movimentacoes.create') }}" @if($is('painel.movimentacoes.create')) aria-current="page" @endif>Registrar movimentação</a>
         <a href="{{ route('painel.carteira') }}" @if($is('painel.carteira')) aria-current="page" @endif>Meus ativos</a>
         <a href="{{ route('painel.carteira.evolucao') }}" @if($is('painel.carteira.evolucao')) aria-current="page" @endif>Evolução do patrimônio</a>
+        <a href="{{ route('painel.carteira.analise') }}" @if($is('painel.carteira.analise')) aria-current="page" @endif>Análise diária, semanal e mensal</a>
         <a href="{{ route('painel.movimentacoes.index') }}" @if($is('painel.movimentacoes.index') || $is('painel.movimentacoes.edit')) aria-current="page" @endif>Movimentações</a>
       </div>
     </div>
@@ -97,6 +98,7 @@
         <a href="{{ route('painel.movimentacoes.create') }}" @if($is('painel.movimentacoes.create')) aria-current="page" @endif>Registrar movimentação</a>
         <a href="{{ route('painel.carteira') }}" @if($is('painel.carteira')) aria-current="page" @endif>Meus ativos</a>
         <a href="{{ route('painel.carteira.evolucao') }}" @if($is('painel.carteira.evolucao')) aria-current="page" @endif>Evolução do patrimônio</a>
+        <a href="{{ route('painel.carteira.analise') }}" @if($is('painel.carteira.analise')) aria-current="page" @endif>Análise diária, semanal e mensal</a>
         <a href="{{ route('painel.movimentacoes.index') }}" @if($is('painel.movimentacoes.index') || $is('painel.movimentacoes.edit')) aria-current="page" @endif>Movimentações</a>
       </div>
       <div class="drawer__group">

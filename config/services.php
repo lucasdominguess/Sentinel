@@ -40,6 +40,15 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', 'http://localhost:8000/api/auth/google/callback'),
     ],
 
+    // Banner da análise da carteira (carteira:analise-telegram). TELEGRAM_API_KEY é o
+    // nome antigo da variável, aceito enquanto o .env não for atualizado.
+    'telegram' => [
+        'token' => env('TELEGRAM_BOT_TOKEN', env('TELEGRAM_API_KEY')),
+        'chat_id' => env('TELEGRAM_CHAT_ID'),
+        // Conversor SVG → PNG (pacote librsvg2-bin no Linux)
+        'rsvg' => env('RSVG_CONVERT_BIN', 'rsvg-convert'),
+    ],
+
     'siga' => [
         'url' => env('SIGA_URL', 'https://ws.siga.prodam/smsservices/services/PessoaService?wsdl'),
         'url_profissional' => env('SIGA_URL_PROFISSIONAL', 'https://ws.siga.prodam/smsservices/services/ProfissionalService?wsdl'),

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.monitor')
 
 @section('title', 'Cálculo de cotas — Sentinel')
 
@@ -25,12 +25,12 @@
 
         <div id="calc-rows"></div>
 
-        <button type="button" id="calc-add" class="btn-ghost">+ Adicionar ativo</button>
+        <button type="button" id="calc-add" class="btn btn-ghost">+ Adicionar ativo</button>
 
         <p id="calc-erro" class="calc-erro" hidden></p>
 
         <div class="calc-actions">
-            <button type="button" id="calc-run" class="btn-primary">Calcular distribuição</button>
+            <button type="button" id="calc-run" class="btn btn-primary">Calcular distribuição</button>
         </div>
     </div>
 
@@ -82,7 +82,7 @@
                 <span class="calc-label">% Paga</span>
                 <input class="calc-paga" type="number" placeholder="—" disabled>
             </label>
-            <button type="button" class="calc-remove btn-icon" title="Remover ativo" aria-label="Remover ativo">✕</button>
+            <button type="button" class="calc-remove icon-btn" title="Remover ativo" aria-label="Remover ativo">✕</button>
         </div>
     </template>
 @endsection

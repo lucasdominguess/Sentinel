@@ -111,6 +111,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .badge.down { color: var(--down); background: var(--down-bg); }
 .badge.flat { color: var(--color-text-2); background: var(--color-surface-2); }
 .tone-up { color: var(--up); } .tone-down { color: var(--down); } .tone-flat { color: var(--color-text-2); }
+.muted { color: var(--color-text-2); }
 
 .tag { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: 12px; color: var(--color-text-2); background: var(--color-surface-2); border: 1px solid var(--color-border); }
 

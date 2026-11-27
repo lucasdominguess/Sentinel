@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.monitor')
 
 @section('title', 'Cálculo de porcentagem — Sentinel')
 
@@ -25,7 +25,7 @@
                 <span>?</span>
             </div>
             <div class="pct-action">
-                <button type="button" class="btn-primary pct-calc">Calcular</button>
+                <button type="button" class="btn btn-primary pct-calc">Calcular</button>
                 <span class="pct-result">----</span>
             </div>
         </div>
@@ -42,7 +42,7 @@
                 <span>?</span>
             </div>
             <div class="pct-action">
-                <button type="button" class="btn-primary pct-calc">Calcular</button>
+                <button type="button" class="btn btn-primary pct-calc">Calcular</button>
                 <span class="pct-result">----</span>
             </div>
         </div>
@@ -59,7 +59,7 @@
                 <span>. Qual foi o aumento percentual?</span>
             </div>
             <div class="pct-action">
-                <button type="button" class="btn-primary pct-calc">Calcular</button>
+                <button type="button" class="btn btn-primary pct-calc">Calcular</button>
                 <span class="pct-result">----</span>
             </div>
         </div>
@@ -76,7 +76,7 @@
                 <span>. Qual foi a diminuição percentual?</span>
             </div>
             <div class="pct-action">
-                <button type="button" class="btn-primary pct-calc">Calcular</button>
+                <button type="button" class="btn btn-primary pct-calc">Calcular</button>
                 <span class="pct-result">----</span>
             </div>
         </div>
@@ -93,7 +93,7 @@
                 <span>é quantos por cento?</span>
             </div>
             <div class="pct-action">
-                <button type="button" class="btn-primary pct-calc">Calcular</button>
+                <button type="button" class="btn btn-primary pct-calc">Calcular</button>
                 <span class="pct-result">----</span>
             </div>
         </div>

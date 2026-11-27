@@ -23,9 +23,9 @@
 }
 
 .alert--ok {
-    color: var(--positive);
-    background: var(--positive-bg);
-    border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+    color: var(--up);
+    background: var(--up-bg);
+    border: 1px solid color-mix(in srgb, var(--up) 35%, transparent);
 }
 
 .mov-card {
@@ -44,7 +44,7 @@
 .field__label {
     font-size: 13px;
     font-weight: 600;
-    color: var(--text-muted);
+    color: var(--color-text-2);
 }
 
 .field select,
@@ -52,9 +52,9 @@
     width: 100%;
     padding: 10px 14px;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
     font-size: 15px;
     outline: none;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -62,13 +62,13 @@
 
 .field select:focus,
 .field input:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 .field__error {
     font-size: 12.5px;
-    color: var(--negative);
+    color: var(--down);
 }
 
 .mov-grid {
@@ -84,7 +84,7 @@
     gap: 12px;
     padding: 14px 16px;
     border-radius: var(--radius-sm);
-    background: var(--surface-2);
+    background: var(--color-surface-2);
 }
 
 .mov-total strong {
@@ -107,9 +107,9 @@
     justify-content: center;
     padding: 11px 18px;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
@@ -117,7 +117,7 @@
 }
 
 .btn-ghost:hover {
-    background: var(--surface-2);
+    background: var(--color-surface-2);
 }
 
 /* ---------- Tipo: Compra | Venda ---------- */
@@ -127,9 +127,9 @@
     gap: 2px;
     margin: 0;
     padding: 3px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--color-border);
     border-radius: 10px;
-    background: var(--surface-2);
+    background: var(--color-surface-2);
 }
 
 .tipo-toggle__opt {
@@ -151,27 +151,27 @@
     border-radius: 7px;
     font-size: 14px;
     font-weight: 600;
-    color: var(--text-muted);
+    color: var(--color-text-2);
     transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .tipo-toggle__opt input:checked + span {
-    background: var(--surface);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, .25), inset 0 0 0 1px var(--border);
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .25), inset 0 0 0 1px var(--color-border);
 }
 
-.tipo-toggle__opt--compra input:checked + span { color: var(--positive); }
-.tipo-toggle__opt--venda input:checked + span { color: var(--negative); }
+.tipo-toggle__opt--compra input:checked + span { color: var(--up); }
+.tipo-toggle__opt--venda input:checked + span { color: var(--down); }
 
 .tipo-toggle__opt input:focus-visible + span {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
 .field__hint {
     font-size: 12.5px;
-    color: var(--text-muted);
+    color: var(--color-text-2);
 }
 
 .field__hint.is-warn {
-    color: var(--negative);
+    color: var(--down);
 }

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.monitor')
 
 @section('title', 'Editar ' . $ativo['ticker'] . ' — Sentinel')
 
@@ -86,8 +86,8 @@
         </label>
 
         <div class="form-actions form-actions--split">
-            <a href="{{ route('painel.ativos.index') }}" class="btn-ghost">Cancelar</a>
-            <button type="submit" class="btn-primary">Salvar alterações</button>
+            <a href="{{ route('painel.ativos.index') }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar alterações</button>
         </div>
     </form>
 @endsection

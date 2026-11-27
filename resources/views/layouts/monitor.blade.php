@@ -7,8 +7,7 @@
   <title>@yield('title', 'Sentinel')</title>
 
   {{-- Anti-FOUC: aplica o tema salvo (ou a preferência do sistema) antes do paint.
-       Mesma chave de localStorage do layout legado, então o tema é consistente
-       ao navegar entre telas já migradas e as antigas. --}}
+       Mesma chave de localStorage que o sentinel.js usa para gravar a escolha. --}}
   <script>
     (function () {
       try {

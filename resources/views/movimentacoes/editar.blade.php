@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.monitor')
 
 @section('title', 'Editar movimentação — Sentinel')
 
@@ -32,8 +32,8 @@
         @include('movimentacoes._form', ['m' => $movimentacao])
 
         <div class="form-actions">
-            <a href="{{ route('painel.movimentacoes.index') }}" class="btn-ghost">Cancelar</a>
-            <button type="submit" class="btn-primary">Salvar alterações</button>
+            <a href="{{ route('painel.movimentacoes.index') }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar alterações</button>
         </div>
     </form>
 @endsection

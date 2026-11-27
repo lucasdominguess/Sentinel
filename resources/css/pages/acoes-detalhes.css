@@ -3,12 +3,12 @@
 .back-link {
     display: inline-block;
     margin-bottom: 16px;
-    color: var(--text-muted);
+    color: var(--color-text-2);
     font-size: 14px;
 }
 
 .back-link:hover {
-    color: var(--primary);
+    color: var(--color-accent);
 }
 
 .det-head {
@@ -47,7 +47,7 @@
     font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 0.4px;
-    color: var(--text-muted);
+    color: var(--color-text-2);
     font-weight: 700;
     margin-bottom: 16px;
 }
@@ -61,7 +61,7 @@
 .det-item dt {
     font-size: 12.5px;
     font-weight: 600;
-    color: var(--text-muted);
+    color: var(--color-text-2);
     margin-bottom: 4px;
 }
 
@@ -76,11 +76,11 @@
 }
 
 .det-item dd.up {
-    color: var(--positive);
+    color: var(--up);
     font-weight: 600;
 }
 
 .det-item dd.down {
-    color: var(--negative);
+    color: var(--down);
     font-weight: 600;
 }

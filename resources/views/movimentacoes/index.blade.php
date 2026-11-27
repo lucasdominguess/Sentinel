@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.monitor')
 
 @section('title', 'Movimentações — Sentinel')
 
@@ -16,7 +16,7 @@
             <h1>Movimentações</h1>
             <p class="muted">{{ $movimentacoes->total() }} movimentação(ões) registrada(s) — compras e vendas da carteira.</p>
         </div>
-        <a href="{{ route('painel.movimentacoes.create') }}" class="btn-primary">+ Registrar movimentação</a>
+        <a href="{{ route('painel.movimentacoes.create') }}" class="btn btn-primary">+ Registrar movimentação</a>
     </div>
 
     @if (session('sucesso'))
@@ -51,7 +51,7 @@
                         @php $venda = $a['tipo'] === \App\Enums\TipoMovimentacao::VENDA->value; @endphp
                         <tr>
                             <td>{{ \Illuminate\Support\Carbon::parse($a['data'])->format('d/m/Y') }}</td>
-                            <td><span class="badge {{ $venda ? 'badge--down' : 'badge--up' }}">{{ \App\Enums\TipoMovimentacao::from($a['tipo'])->label() }}</span></td>
+                            <td><span class="badge {{ $venda ? 'down' : 'up' }}">{{ \App\Enums\TipoMovimentacao::from($a['tipo'])->label() }}</span></td>
                             <td class="reg-ativo">
                                 <span class="reg-ticker">{{ $a['ticker'] ?? '—' }}</span>
                                 @if ($a['nome'])

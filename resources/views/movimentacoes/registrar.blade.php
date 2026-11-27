@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.monitor')
 
 @section('title', 'Registrar movimentação — Sentinel')
 
@@ -24,8 +24,8 @@
         @include('movimentacoes._form', ['m' => []])
 
         <div class="form-actions">
-            <a href="{{ route('painel.carteira') }}" class="btn-ghost">Ver carteira</a>
-            <button type="submit" class="btn-primary">Registrar movimentação</button>
+            <a href="{{ route('painel.carteira') }}" class="btn btn-ghost">Ver carteira</a>
+            <button type="submit" class="btn btn-primary">Registrar movimentação</button>
         </div>
     </form>
 @endsection

@@ -3,12 +3,12 @@
 .back-link {
     display: inline-block;
     margin-bottom: 16px;
-    color: var(--text-muted);
+    color: var(--color-text-2);
     font-size: 14px;
 }
 
 .back-link:hover {
-    color: var(--primary);
+    color: var(--color-accent);
 }
 
 .form-head {
@@ -38,7 +38,7 @@
 .field__label {
     font-size: 13.5px;
     font-weight: 600;
-    color: var(--text-muted);
+    color: var(--color-text-2);
 }
 
 .field input,
@@ -46,9 +46,9 @@
     width: 100%;
     padding: 11px 14px;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
     font-size: 15px;
     outline: none;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -56,13 +56,13 @@
 
 .field input:focus,
 .field select:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 .field__error {
     font-size: 13px;
-    color: var(--negative);
+    color: var(--down);
 }
 
 .form-actions {
@@ -86,7 +86,7 @@
 }
 
 .alert--ok {
-    color: var(--positive);
-    background: var(--positive-bg);
-    border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+    color: var(--up);
+    background: var(--up-bg);
+    border: 1px solid color-mix(in srgb, var(--up) 35%, transparent);
 }

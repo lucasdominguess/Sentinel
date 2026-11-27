@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.monitor')
 
 @section('title', $ativo['ticker'] . ' — Detalhes')
 
@@ -23,16 +23,16 @@
             <div class="det-ticker">
                 <h1>{{ $ativo['ticker'] }}</h1>
                 @if ($ativo['ativo'])
-                    <span class="badge badge--up">Ativo</span>
+                    <span class="badge up">Ativo</span>
                 @else
-                    <span class="badge badge--off">Inativo</span>
+                    <span class="badge flat">Inativo</span>
                 @endif
             </div>
             <p class="muted">{{ $ativo['nome'] ?? 'Sem nome cadastrado' }}</p>
         </div>
         <div class="det-actions">
-            <a href="{{ route('painel.show', $ativo['id']) }}" class="btn-ghost">Ver cotações</a>
-            <a href="{{ route('painel.ativos.edit', $ativo['id']) }}" class="btn-primary">Editar</a>
+            <a href="{{ route('painel.show', $ativo['id']) }}" class="btn btn-ghost">Ver cotações</a>
+            <a href="{{ route('painel.ativos.edit', $ativo['id']) }}" class="btn btn-primary">Editar</a>
         </div>
     </div>
 

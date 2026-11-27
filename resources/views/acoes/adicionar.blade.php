@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.monitor')
 
 @section('title', 'Adicionar ticket — Sentinel')
 
@@ -42,7 +42,7 @@
         </label>
 
         <div class="form-actions">
-            <button type="submit" class="btn-primary">Adicionar</button>
+            <button type="submit" class="btn btn-primary">Adicionar</button>
         </div>
     </form>
 @endsection

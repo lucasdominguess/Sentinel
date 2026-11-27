@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.monitor')
 
 @section('title', $acao['ticker'] . ' — Sentinel')
 
@@ -10,7 +10,7 @@
     @php
         $c = $acao['ultima_cotacao'];
         $pct = isset($c['variacao_dia_pct']) ? (float) $c['variacao_dia_pct'] : null;
-        $cls = $pct === null ? 'badge--flat' : ($pct > 0 ? 'badge--up' : ($pct < 0 ? 'badge--down' : 'badge--flat'));
+        $cls = $pct === null ? 'flat' : ($pct > 0 ? 'up' : ($pct < 0 ? 'down' : 'flat'));
         $arrow = $pct === null ? '' : ($pct > 0 ? '▲' : ($pct < 0 ? '▼' : '•'));
         $fmt = fn($v, $d = 2) => $v === null ? '—' : number_format((float) $v, $d, ',', '.');
         $int = fn($v) => $v === null ? '—' : number_format((int) $v, 0, ',', '.');

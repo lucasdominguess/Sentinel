@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.monitor')
 
 @section('title', 'Cadastro de ativos — Sentinel')
 
@@ -16,7 +16,7 @@
             <h1>Cadastro de ativos</h1>
             <p class="muted">{{ count($ativos) }} ativo(s) cadastrado(s). Gerencie os ativos monitorados.</p>
         </div>
-        <a href="{{ route('painel.adicionar') }}" class="btn-primary">+ Adicionar ticket</a>
+        <a href="{{ route('painel.adicionar') }}" class="btn btn-primary">+ Adicionar ticket</a>
     </div>
 
     @if (session('sucesso'))
@@ -57,9 +57,9 @@
                             <td><span class="tag">{{ $tipoLabel($ativo['tipo']) }}</span></td>
                             <td>
                                 @if ($ativo['ativo'])
-                                    <span class="badge badge--up">Ativo</span>
+                                    <span class="badge up">Ativo</span>
                                 @else
-                                    <span class="badge badge--off">Inativo</span>
+                                    <span class="badge flat">Inativo</span>
                                 @endif
                             </td>
                             <td class="acoes-col">

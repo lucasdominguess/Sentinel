@@ -1,13 +1,3 @@
-## Obsidian Brain (memória técnica externa)
-
-Este projeto consulta o Brain global para padrões arquiteturais reutilizáveis.
-
-- **Caminho local do Brain:** `C:\Users\lukas\git_projetos\Outros\Obsidian-ld\Obsidian-LD`
-- **MCP server:** `obsidian-brain-mcp` v1.1 (tools: `brain_status`, `read_file`, `read_section`, `search_brain`)
-- **Como usar:** prefira `read_section` quando souber a skill **e a seção**; `read_file` quando precisar do arquivo inteiro; `search_brain` só para descoberta; `brain_status` só na 1ª conversa em máquina nova.
-
----
-
 ## O projeto
 
 **Sentinel** é um painel pessoal de renda variável da B3 (ações, FIIs, ETFs) e da carteira de
@@ -46,7 +36,7 @@ vale o arquivo de configuração.
 | --- | --- |
 | Stack | PHP ^8.2, Laravel 12, PostgreSQL (database `SENTINEL`, compartilhado com o coletor Python) |
 | Branch base / de trabalho | `main` / `ai-work` |
-| Commit pelos bots | **Sagitário A** (código), **Alfa Centauri** (testes) e **Vega** (docs de API), só na `ai-work`, cada um só com os arquivos que tocou. Mensagem `tipo(escopo): descrição` em PT-BR (`test(...)` para o QA, `docs(api)` para o Vega). **Nunca push**, nunca em `main` |
+| Commit pelos bots | **Sagitário A** (backend), **Bellatrix** (front-end), **Alfa Centauri** (testes) e **Vega** (docs de API), só na `ai-work`, cada um só com os arquivos que tocou. Mensagem `tipo(escopo): descrição` em PT-BR (`test(...)` para o QA, `docs(api)` para o Vega). **Nunca push**, nunca em `main` |
 | Test runner | `./vendor/bin/phpunit` (PHPUnit 11). **Não usa Pest** — não instalar |
 | Banco de teste | SQLite em memória (`phpunit.xml`); consultas Postgres-only (`date_trunc`, `NULLS LAST`) não rodam nele |
 | Subir app local (smoke test) | `php artisan serve` |
@@ -65,36 +55,10 @@ vale o arquivo de configuração.
 | Fora do alcance dos bots | `scripts/python/` (coletor) e escrita em `cotacoes`, `cotacoes_diarias`, `coletas` — só com pedido explícito |
 | Pendências que não bloqueiam | Ver "Pendências conhecidas" no fim deste arquivo |
 
-### Quando consultar o Brain (regra mecânica)
-
-| Tarefa                                                    | Skill primária                            |
-| --------------------------------------------------------- | ------------------------------------------ |
-| Criar/refatorar fluxo backend (Controller→Service→Repo)   | `Skills/dev/skill-layers.md`             |
-| Regras de backend / Eloquent / queries                    | `Skills/dev/skill-back.md`               |
-| Preencher DTOs a partir de model/request                  | `Skills/dev/skill-dto-filler.md`         |
-| Revisão de segurança / discordância ativa                 | `Skills/dev/skill-secur.md`              |
-| Escrever testes (PHPUnit)                                 | `Skills/dev/skill-qa.md`, `Skills/dev/skill-unit-tests.md` |
-| Tela/UI nova (Blade + CSS + JS isolados)                  | `Skills/dev/skill-front.md`              |
-| Setup Docker, deploy, CI/CD, cron                         | `Skills/dev/skill-infra.md`              |
-| Documentar API (Swagger/OpenAPI)                          | `Skills/dev/skill-swagger-docs.md`       |
-| Gerar collection Postman de um CRUD                       | `Skills/dev/skill-postman-crud.md`       |
-| Mudança em banco/migration, criação complexa ou refatoração (ver "Quando há plano") | `Skills/ops/skill-planner.md` |
-| Decisão arquitetural durável                              | `Skills/ops/skill-memory.md` (criar ADR) |
-
-### Quando NÃO consultar o Brain
-
-- Rename de variável/função
-- Fix de typo / formatação
-- Comando rápido (ex: "rode os testes", "abra o arquivo X")
-- Pergunta puramente informativa sobre o código existente
-- Qualquer tarefa mecânica que não envolva decisão arquitetural
-
----
-
 ## Padrões inegociáveis deste projeto
 
 ### Backend
-- **Fluxo canônico:** `FormRequest → DTO → Service → Repository → ResponseDTO`. Detalhe em `Skills/dev/skill-layers.md`.
+- **Fluxo canônico:** `FormRequest → DTO → Service → Repository → ResponseDTO`. Detalhe na skill-layers.
 - Nunca passar `$request` cru ao Service — sempre `$request->validated()` (ou um método do FormRequest que normaliza, como `EvolucaoRequest::intervalo()`).
 - Service nunca devolve Eloquent Model para o controller — sempre `ResponseDTO::fromModel()` (ou `->toArray()`).
 - Repository é o único que faz query. `store()` e `update()` chamam `->load($this->withRelations())` antes de retornar.
@@ -143,12 +107,7 @@ php artisan cls                       # limpa caches (comando do template)
 npm run dev
 npm run build
 
-# Coletor (a partir de scripts/python/)
-.venv/bin/python fetch_stocks.py                      # coleta do momento (todos os ativos ativos)
-.venv/bin/python fetch_stocks.py VALE3.SA --no-save   # só imprime
-.venv/bin/python backfill_history.py --period=5y      # carga histórica de cotacoes_diarias
-.venv/bin/python export_sync.py                       # dev: exporta acoes/movimentacoes p/ CSV
-.venv/bin/python import_sync.py                       # servidor: importa os CSV (após o migrate)
+# Coletor: comandos em scripts/python/README.md (fora do alcance dos bots)
 
 # Deploy (servidor Linux)
 bash deploy.sh                        # pull → composer → migrate → npm build → optimize:clear
@@ -205,26 +164,6 @@ pelo menos um gatilho:
 **Não** vira plano: função nova em entidade existente (Repository + interface + Service + interface +
 Controller + rota), correção de bug que preserva o contrato, validação nova, campo novo para coluna
 que já existe, ajuste de query.
-
----
-
-## Agentes
-
-### OpenBot
-
-| Bot | Papel |
-| --- | --- |
-| **TON-618** | Orquestrador: triagem, critério de aceite, roteamento, resumo final |
-| **Sirius** | Planejador: plano em `plans/` só nos gatilhos G1/G2/G3; nunca implementa |
-| **Sagitário A** | Só código backend, na branch `ai-work` |
-| **Alfa Centauri** | QA: escreve e roda testes (PHPUnit), smoke test; não edita código de produção |
-| **Vega** | Documentação OpenAPI das rotas de API novas/alteradas/removidas; não edita código de aplicação |
-| **Rigel** | Revisor read-only da diff `main...ai-work` |
-
-### Claude Code (globais)
-
-- **`audit-code`** — auditor read-only: varre um fluxo a partir de um ponto de entrada e devolve um plano; o orquestrador grava em `/plans` só se houver item.
-- **`refactor-code`** — executor: aplica um item aprovado do plano por vez; pode criar migrations/models/DTOs/services e rodar testes; nunca roda comando destrutivo de banco nem faz commit/push.
 
 ---
 

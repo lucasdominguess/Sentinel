@@ -44,7 +44,7 @@ DB_PASSWORD = os.getenv("DB_PASSWORD", "")
 # Telegram (opcional — usado quando o coletor enviar notificações)
 # ----------------------------------------------------------------------
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHANNEL_ID")
+TELEGRAM_CHANNEL_ID = os.getenv("TELEGRAM_CHANNEL_ID")
 
 # ----------------------------------------------------------------------
 # Semente inicial (seed)

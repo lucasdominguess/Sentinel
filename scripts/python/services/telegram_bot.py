@@ -1,7 +1,7 @@
 """Serviço de envio de mensagens via Telegram.
 
 Isola a comunicação com o Telegram. As credenciais vêm de
-`config.settings` (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID), lidas do .env
+`config.settings` (TELEGRAM_BOT_TOKEN / TELEGRAM_CHANNEL_ID), lidas do .env
 local do coletor. **Não é usado no v1** — fica pronto para quando o
 coletor passar a notificar.
 """
@@ -21,12 +21,12 @@ class TelegramBot:
 
     def __init__(self, token: str | None = None, chat_id: str | None = None):
         token = token or settings.TELEGRAM_BOT_TOKEN
-        self.chat_id = chat_id or settings.TELEGRAM_CHAT_ID
+        self.chat_id = chat_id or settings.TELEGRAM_CHANNEL_ID
 
         if not token:
             raise ValueError("TELEGRAM_BOT_TOKEN não definido no .env")
         if not self.chat_id:
-            raise ValueError("TELEGRAM_CHAT_ID não definido no .env")
+            raise ValueError("TELEGRAM_CHANNEL_ID não definido no .env")
 
         # import adiado: v1 (print) roda sem a lib do Telegram instalada
         import telebot

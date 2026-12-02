@@ -262,7 +262,7 @@ recuperado na execução seguinte — o buraco se fecha sozinho.
 ### `config/settings.py`
 Carrega o `.env` do Laravel e depois o `.env` local (com `override=True`), e expõe:
 - `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` — conexão.
-- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — notificações (futuro); lidas das variáveis `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHANNEL_ID` do `.env`.
+- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID` — notificações (futuro); lidas das variáveis de mesmo nome do `.env`.
 - `TICKERS_SEED` (por tipo: `acao`/`fii`/`etf`) e `TICKERS` (lista achatada) — semente usada **só** na primeira carga, quando não há ticker no banco.
 
 ### `config/logging_config.py`

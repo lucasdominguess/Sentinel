@@ -59,8 +59,16 @@ class BannerCotacoesCarteira
         return $png;
     }
 
-    // Legenda da foto em HTML do Telegram (valores escapados)
+    // Legenda da foto: só a data e a hora da coleta que o banner mostra (já no horário da B3)
     public function legenda(array $relatorio): string
+    {
+        $dataHora = Carbon::createFromFormat('!Y-m-d H:i', "{$relatorio['data']} {$relatorio['hora']}", AnaliseCarteiraService::FUSO);
+
+        return htmlspecialchars($dataHora->format(BannerAnalise::FORMATO_DATA_HORA), ENT_NOQUOTES);
+    }
+
+    // Resumo em HTML do Telegram (valores escapados), cabeçalho do texto de fallback
+    private function resumo(array $relatorio): string
     {
         $e = fn ($s) => htmlspecialchars((string) $s, ENT_NOQUOTES);
         $t = $relatorio['totais'];
@@ -89,8 +97,8 @@ class BannerCotacoesCarteira
             $linhas[] = $e("{$t['atualizados']} de {$t['total']} ativos atualizados nesta coleta");
         }
 
-        // No máximo 5 linhas curtas (~300 caracteres), longe do limite de 1.024 da Bot API;
-        // não corta aqui porque um corte no meio quebraria o HTML
+        // No máximo 5 linhas curtas (~300 caracteres); não corta aqui porque um corte no meio
+        // quebraria o HTML
         return implode("\n", $linhas);
     }
 
@@ -98,7 +106,7 @@ class BannerCotacoesCarteira
     public function texto(array $relatorio): string
     {
         $e = fn ($s) => htmlspecialchars((string) $s, ENT_NOQUOTES);
-        $linhas = [$this->legenda($relatorio), ''];
+        $linhas = [$this->resumo($relatorio), ''];
 
         foreach ($relatorio['ativos'] as $a) {
             $variacao = $a['variacao_dia_pct'] !== null ? $this->formato->pct($a['variacao_dia_pct']) : '—';

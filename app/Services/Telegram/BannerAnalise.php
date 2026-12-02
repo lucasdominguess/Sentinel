@@ -19,6 +19,9 @@ class BannerAnalise
 {
     public const LARGURA = 1080;
     public const MAX_LINHAS = 18;
+    public const FORMATO_DATA_HORA = 'd/m/Y \à\s H:i';
+
+    private ?string $geradoEm = null;
 
     public function svg(array $analise): string
     {
@@ -29,7 +32,7 @@ class BannerAnalise
             'ocultos' => max(count($analise['ativos']) - self::MAX_LINHAS, 0),
             'titulo' => $this->titulo($analise),
             'subtitulo' => $this->subtitulo($analise),
-            'geradoEm' => Carbon::now(AnaliseCarteiraService::FUSO)->format('d/m/Y \à\s H:i'),
+            'geradoEm' => $this->geradoEm(),
         ])->render());
     }
 
@@ -61,8 +64,14 @@ class BannerAnalise
         return $png;
     }
 
-    // Legenda da foto em HTML do Telegram (valores escapados)
+    // Legenda da foto: só a data e a hora do relatório, as mesmas do rodapé "Gerado em" do banner
     public function legenda(array $analise): string
+    {
+        return htmlspecialchars($this->geradoEm(), ENT_NOQUOTES);
+    }
+
+    // Resumo em HTML do Telegram (valores escapados), cabeçalho do texto de fallback
+    private function resumo(array $analise): string
     {
         $e = fn ($s) => htmlspecialchars((string) $s, ENT_NOQUOTES);
         $t = $analise['totais'];
@@ -92,7 +101,7 @@ class BannerAnalise
     public function texto(array $analise): string
     {
         $e = fn ($s) => htmlspecialchars((string) $s, ENT_NOQUOTES);
-        $linhas = [$this->legenda($analise), ''];
+        $linhas = [$this->resumo($analise), ''];
 
         foreach ($analise['ativos'] as $a) {
             $linhas[] = '<b>' . $e($this->ticker($a['ticker'])) . '</b> ' . $e(($a['ganho_pct'] !== null ? $this->pct($a['ganho_pct']) : '—') . ' · ' . $this->rs($a['ganho']))
@@ -100,6 +109,13 @@ class BannerAnalise
         }
 
         return implode("\n", $linhas);
+    }
+
+    // Fixado na primeira chamada: legenda() e svg() rodam em momentos diferentes do comando
+    // e precisam mostrar o mesmo minuto
+    private function geradoEm(): string
+    {
+        return $this->geradoEm ??= Carbon::now(AnaliseCarteiraService::FUSO)->format(self::FORMATO_DATA_HORA);
     }
 
     public function titulo(array $a): string

@@ -2,7 +2,9 @@
 
 namespace Tests\Unit\Services\Telegram;
 
+use App\Services\AnaliseCarteiraService;
 use App\Services\Telegram\BannerCotacoesCarteira;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
 use Tests\Support\CenarioCotacoesCarteira;
@@ -145,24 +147,41 @@ class BannerCotacoesCarteiraTest extends TestCase
         $this->assertStringContainsString('&lt;b&gt;Hack', $svg);
     }
 
-    public function test_legenda_cabe_em_1024_caracteres_e_nao_tem_token(): void
+    // A legenda da foto agora é só data e hora; o resumo que ela tinha vive no texto de fallback
+    public function test_legenda_e_so_data_e_hora_do_relatorio(): void
     {
-        $legenda = $this->banner()->legenda($this->relatorio(20, 5));
+        $relatorio = $this->relatorio(1);
+        $relatorio['data'] = '2026-12-01';
+        $relatorio['hora'] = '19:45';
 
-        $this->assertLessThan(1024, mb_strlen($legenda));
-        $this->assertStringContainsString('Patrimônio:', $legenda);
-        $this->assertStringContainsString('Maior alta:', $legenda);
-        $this->assertStringContainsString('Maior queda:', $legenda);
-        $this->assertStringNotContainsString(self::TOKEN, $legenda);
-        $this->assertStringNotContainsString('api.telegram.org', $legenda);
+        $this->assertSame('01/12/2026 às 19:45', $this->banner()->legenda($relatorio));
     }
 
-    public function test_legenda_mostra_a_hora_da_coleta(): void
+    public function test_legenda_nao_muda_com_o_relogio(): void
     {
-        $legenda = $this->banner()->legenda($this->relatorio(1));
+        Carbon::setTestNow(Carbon::parse('2026-12-05 08:00:00', AnaliseCarteiraService::FUSO));
 
-        $this->assertStringContainsString('Coleta das 10h00', $legenda);
-        $this->assertStringContainsString('novembro', $legenda);
+        $this->assertSame('25/11/2026 às 10:00', $this->banner()->legenda($this->relatorio(1)));
+    }
+
+    public function test_texto_mantem_o_resumo_completo_e_nao_tem_token(): void
+    {
+        $texto = $this->banner()->texto($this->relatorio(20, 5));
+
+        $this->assertLessThan(4096, mb_strlen($texto));
+        $this->assertStringContainsString('Patrimônio:', $texto);
+        $this->assertStringContainsString('Maior alta:', $texto);
+        $this->assertStringContainsString('Maior queda:', $texto);
+        $this->assertStringNotContainsString(self::TOKEN, $texto);
+        $this->assertStringNotContainsString('api.telegram.org', $texto);
+    }
+
+    public function test_texto_mostra_a_hora_da_coleta(): void
+    {
+        $texto = $this->banner()->texto($this->relatorio(1));
+
+        $this->assertStringContainsString('Coleta das 10h00', $texto);
+        $this->assertStringContainsString('novembro', $texto);
     }
 
     public function test_texto_lista_os_ativos_e_marca_os_sem_cotacao_e_os_ocultos(): void

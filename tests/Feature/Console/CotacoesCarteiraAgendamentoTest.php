@@ -10,16 +10,26 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Facade;
 use ReflectionFunction;
 use ReflectionProperty;
+use Tests\Support\AmbienteTelegram;
 use Tests\TestCase;
 
 // Rotina agendada em routes/console.php: liga/desliga pela env, dias úteis e janela 10:00–20:10
 // no horário de Brasília (as coletas vão de 10h a 19h30).
 class CotacoesCarteiraAgendamentoTest extends TestCase
 {
+    use AmbienteTelegram;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->prepararAmbienteTelegram();
+    }
+
     protected function tearDown(): void
     {
         Carbon::setTestNow();
         Facade::clearResolvedInstances();
+        $this->restaurarAmbienteTelegram();
         parent::tearDown();
     }
 
@@ -84,22 +94,32 @@ class CotacoesCarteiraAgendamentoTest extends TestCase
         $this->assertFalse($this->dispara($this->agendaEm('2026-11-25 14:00:00')));
     }
 
-    public function test_variavel_de_ambiente_false_desliga_a_rotina_e_true_liga(): void
+    // A config lê TELEGRAM_COTACOES_CARTEIRA_ENABLED via env(): 'true' liga a rotina, 'false' desliga
+    public function test_variavel_de_ambiente_liga_e_desliga_a_rotina(): void
     {
-        // A config lê a env via env(): 'false' vira false e 'true' vira true
-        $carregar = function (string $valor): bool {
-            putenv("TELEGRAM_COTACOES_CARTEIRA={$valor}");
-            try {
-                $config = require config_path('services.php');
-            } finally {
-                putenv('TELEGRAM_COTACOES_CARTEIRA');
-            }
+        $this->ambiente(['TELEGRAM_COTACOES_CARTEIRA_ENABLED' => 'true']);
+        $this->aplicarTelegramDoAmbiente();
+        $this->assertTrue($this->dispara($this->agendaEm('2026-11-25 14:00:00')), 'com a variável em true');
 
-            return $config['telegram']['cotacoes_carteira'];
-        };
+        $this->ambiente(['TELEGRAM_COTACOES_CARTEIRA_ENABLED' => 'false']);
+        $this->aplicarTelegramDoAmbiente();
+        $this->assertFalse($this->dispara($this->agendaEm('2026-11-25 14:00:00')), 'com a variável em false');
+    }
 
-        $this->assertFalse($carregar('false'));
-        $this->assertTrue($carregar('true'));
+    public function test_sem_a_variavel_a_rotina_fica_desligada(): void
+    {
+        $this->ambiente([]);
+        $this->aplicarTelegramDoAmbiente();
+
+        $this->assertFalse($this->dispara($this->agendaEm('2026-11-25 14:00:00')));
+    }
+
+    public function test_nome_antigo_da_variavel_nao_liga_a_rotina(): void
+    {
+        $this->ambiente(['TELEGRAM_COTACOES_CARTEIRA' => 'true']);
+        $this->aplicarTelegramDoAmbiente();
+
+        $this->assertFalse($this->dispara($this->agendaEm('2026-11-25 14:00:00')));
     }
 
     public function test_janela_da_rotina_e_calculada_no_fuso_da_b3(): void

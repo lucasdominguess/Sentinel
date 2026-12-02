@@ -174,6 +174,7 @@ php artisan postman:generate
 | Meus ativos / foto do dia | `resources/views/carteira/index.blade.php`, `CarteiraService::fotoDoDia`, `MovimentacaoService::posicoes` |
 | Evolução do patrimônio | `resources/views/carteira/evolucao.blade.php`, `components/evolucao-chart`, `CarteiraService::evolucao` |
 | Análise diária/semanal/mensal + Telegram | `AnaliseCarteiraService`, `resources/views/carteira/analise.blade.php`, `Services/Telegram/BannerAnalise` + `views/telegram/banner.blade.php`, comando `carteira:analise-telegram`, agenda em `routes/console.php` |
+| Cotações da carteira no Telegram após cada coleta | `CotacoesCarteiraService` (disparo pelo log `coletas`, relatório), `CotacaoRepository`, `EnvioCotacoesRepository` (marcador em `storage/app/private/telegram/cotacoes-carteira.json`), `CotacaoCarteiraResponseDTO` (único ponto do fuso do banco), `Services/Telegram/BannerCotacoesCarteira` + `views/telegram/cotacoes-carteira.blade.php`, comando `carteira:cotacoes-telegram`, agenda em `routes/console.php`, liga com `TELEGRAM_COTACOES_CARTEIRA` |
 | Compras e vendas | `MovimentacaoService`, `Services/Carteira/LivroCarteira`, `resources/views/movimentacoes/*` |
 | Fechamentos diários | `CotacaoDiariaRepository` |
 | Calendário | `components/date-picker.blade.php` + `resources/js/components/date-picker.js` |

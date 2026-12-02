@@ -147,6 +147,31 @@ texto na legenda. Sem o conversor, ou se ele falhar, envia só o texto.
   até 10 min se houver uma coleta em andamento (`coletas.fim` nulo).
 - Agendado no **scheduler do Laravel** (`routes/console.php`), uma rotina por período — ver §5.3.
 
+#### Cotações da carteira no Telegram — `php artisan carteira:cotacoes-telegram`
+Depois de cada coleta concluída, envia uma imagem com os dados dessa coleta (`cotacoes`) só dos
+ativos com posição aberta: cabeçalho com "N de M ativos atualizados", resumo (patrimônio a preço
+da coleta, variação do dia e acumulado contra o preço médio) e uma linha por ativo com preço,
+variação do dia, faixa do dia, posição na faixa de 52 semanas, volume contra a média, DY, P/L,
+último provento e a posição (cotas × PM → valorização). Mesmo SVG → PNG do banner da análise;
+sem o conversor, envia texto.
+
+- Ordem: variação do dia em %, maiores altas no topo e maiores quedas no fim. Ativo da carteira
+  sem cotação na coleta aparece por último, esmaecido, com a última cotação conhecida.
+- Até 20 linhas; o restante vira "+N ativos no painel". A legenda traz patrimônio, variação do
+  dia e a maior alta e a maior queda entre todos os ativos atualizados.
+- Opções: `--coleta=ID` (outra coleta em vez da última concluída de hoje), `--dry-run` (só gera
+  em `storage/app/telegram/` e mostra a legenda; não envia nem grava o marcador), `--texto` (sem
+  imagem), `--forcar` (ignora o marcador e as regras de feriado e de coleta parcial).
+- Não envia: coleta em andamento, abortada (erro sem nenhum ativo), execução manual de poucos
+  tickers, backfill, coleta de outro dia e dia sem pregão (sem cotação `REGULAR` no dia: feriado
+  e coleta antes da abertura). Coleta completa com falha em algum ativo é enviada, marcando os
+  ativos sem cotação.
+- Uma vez por coleta: o marcador `storage/app/private/telegram/cotacoes-carteira.json` guarda a
+  última coleta tratada (fora do cache, que o deploy limpa). Depois de 3 falhas de envio na mesma
+  coleta, desiste dela e espera a próxima.
+- Agendado a cada minuto na janela das coletas — ver §5.3. Desligado por padrão
+  (`TELEGRAM_COTACOES_CARTEIRA=false`).
+
 #### Movimentações — `/movimentacoes`
 Livro de registros da carteira (compras e vendas).
 
@@ -387,7 +412,15 @@ rotinas independentes em `routes/console.php`:
 | `analise-telegram-semanal` | sextas, 19h50 | segunda a sexta |
 | `analise-telegram-mensal` | último dia do mês, 19h55 | dia 1 ao último dia |
 
-Ficam depois das 19h30 porque é a última coleta do cron. O servidor precisa de uma linha
+Ficam depois das 19h30 porque é a última coleta do cron.
+
+A **imagem das cotações da carteira** (`cotacoes-carteira-telegram`) roda nos dias úteis a cada
+minuto entre 10h e 20h10, em segundo plano, e só envia quando acha uma coleta nova concluída —
+até ~1 min depois do fim de cada coleta, sem depender do horário do cron. Só roda com
+`TELEGRAM_COTACOES_CARTEIRA=true` no `.env` (padrão `false`; rode `php artisan config:clear`
+depois de mudar, se houver cache de config).
+
+O servidor precisa de uma linha
 no crontab para o scheduler e do pacote `librsvg2-bin` (mais uma fonte com ▲/▼, ex.:
 `fonts-dejavu-core`):
 
@@ -396,7 +429,8 @@ no crontab para o scheduler e do pacote `librsvg2-bin` (mais uma fonte com ▲/�
 ```
 
 Variáveis no `.env`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (id numérico ou `@canal`; num canal,
-o bot precisa ser administrador) e, se preciso, `RSVG_CONVERT_BIN`. O nome antigo
+o bot precisa ser administrador), `TELEGRAM_COTACOES_CARTEIRA` (liga a imagem por coleta) e, se
+preciso, `RSVG_CONVERT_BIN`. O nome antigo
 `TELEGRAM_API_KEY` ainda é aceito.
 
 ### 5.4 Sincronização dev → produção

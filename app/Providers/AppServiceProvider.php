@@ -45,6 +45,12 @@ use App\Contracts\Services\ColetaServiceInterface;
 use App\Services\ColetaService;
 use App\Contracts\Repositories\ColetaRepositoryInterface;
 use App\Repositories\ColetaRepository;
+use App\Contracts\Services\CotacoesCarteiraServiceInterface;
+use App\Services\CotacoesCarteiraService;
+use App\Contracts\Repositories\CotacaoRepositoryInterface;
+use App\Repositories\CotacaoRepository;
+use App\Contracts\Repositories\EnvioCotacoesRepositoryInterface;
+use App\Repositories\EnvioCotacoesRepository;
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -141,6 +147,20 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             ColetaRepositoryInterface::class,
             ColetaRepository::class
+        );
+
+        // Cotações da carteira no Telegram após cada coleta (carteira:cotacoes-telegram)
+        $this->app->bind(
+            CotacoesCarteiraServiceInterface::class,
+            CotacoesCarteiraService::class
+        );
+        $this->app->bind(
+            CotacaoRepositoryInterface::class,
+            CotacaoRepository::class
+        );
+        $this->app->bind(
+            EnvioCotacoesRepositoryInterface::class,
+            EnvioCotacoesRepository::class
         );
     }
 

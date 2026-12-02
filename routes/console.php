@@ -50,3 +50,23 @@ Schedule::command('carteira:analise-telegram mes')
     ->lastDayOfMonth('19:55')
     ->timezone(AnaliseCarteiraService::FUSO)
     ->withoutOverlapping(30);
+
+// ---------------------------------------------------------------------------
+// Cotações da carteira no Telegram após cada coleta (scheduler do Laravel)
+// ---------------------------------------------------------------------------
+// Roda a cada minuto na janela das coletas e só envia quando acha uma coleta nova
+// concluída (log `coletas`): uma imagem por coleta, até ~1 min depois do fim dela.
+// Não envia coleta em andamento, abortada, manual de poucos tickers, backfill nem
+// em feriado (sem pregão REGULAR no dia). O marcador da última coleta tratada fica em
+// storage/app/private/telegram/cotacoes-carteira.json.
+// Desligada por padrão: TELEGRAM_COTACOES_CARTEIRA=true no .env liga o envio.
+// Em segundo plano para não atrasar as rotinas da análise no mesmo schedule:run.
+
+Schedule::command('carteira:cotacoes-telegram')
+    ->name('cotacoes-carteira-telegram')
+    // timezone() antes de between(): o between() fixa a janela com o fuso do momento da chamada
+    ->timezone(AnaliseCarteiraService::FUSO)
+    ->weekdays()->everyMinute()->between('10:00', '20:10')
+    ->withoutOverlapping(10)
+    ->runInBackground()
+    ->when(fn () => (bool) config('services.telegram.cotacoes_carteira'));

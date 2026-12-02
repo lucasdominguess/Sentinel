@@ -47,6 +47,8 @@ return [
         'chat_id' => env('TELEGRAM_CHAT_ID'),
         // Conversor SVG → PNG (pacote librsvg2-bin no Linux)
         'rsvg' => env('RSVG_CONVERT_BIN', 'rsvg-convert'),
+        // Imagem das cotações da carteira após cada coleta (carteira:cotacoes-telegram)
+        'cotacoes_carteira' => (bool) env('TELEGRAM_COTACOES_CARTEIRA', false),
     ],
 
     'siga' => [

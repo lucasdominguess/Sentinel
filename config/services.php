@@ -40,15 +40,14 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', 'http://localhost:8000/api/auth/google/callback'),
     ],
 
-    // Banner da análise da carteira (carteira:analise-telegram). TELEGRAM_API_KEY é o
-    // nome antigo da variável, aceito enquanto o .env não for atualizado.
+    // Banner da análise da carteira (carteira:analise-telegram)
     'telegram' => [
-        'token' => env('TELEGRAM_BOT_TOKEN', env('TELEGRAM_API_KEY')),
-        'chat_id' => env('TELEGRAM_CHAT_ID'),
+        'token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('TELEGRAM_CHANNEL_ID'),
         // Conversor SVG → PNG (pacote librsvg2-bin no Linux)
         'rsvg' => env('RSVG_CONVERT_BIN', 'rsvg-convert'),
         // Imagem das cotações da carteira após cada coleta (carteira:cotacoes-telegram)
-        'cotacoes_carteira' => (bool) env('TELEGRAM_COTACOES_CARTEIRA', false),
+        'cotacoes_carteira' => (bool) env('TELEGRAM_COTACOES_CARTEIRA_ENABLED', false),
     ],
 
     'siga' => [

@@ -170,7 +170,7 @@ sem o conversor, envia texto.
   última coleta tratada (fora do cache, que o deploy limpa). Depois de 3 falhas de envio na mesma
   coleta, desiste dela e espera a próxima.
 - Agendado a cada minuto na janela das coletas — ver §5.3. Desligado por padrão
-  (`TELEGRAM_COTACOES_CARTEIRA=false`).
+  (`TELEGRAM_COTACOES_CARTEIRA_ENABLED=false`).
 
 #### Movimentações — `/movimentacoes`
 Livro de registros da carteira (compras e vendas).
@@ -417,7 +417,7 @@ Ficam depois das 19h30 porque é a última coleta do cron.
 A **imagem das cotações da carteira** (`cotacoes-carteira-telegram`) roda nos dias úteis a cada
 minuto entre 10h e 20h10, em segundo plano, e só envia quando acha uma coleta nova concluída —
 até ~1 min depois do fim de cada coleta, sem depender do horário do cron. Só roda com
-`TELEGRAM_COTACOES_CARTEIRA=true` no `.env` (padrão `false`; rode `php artisan config:clear`
+`TELEGRAM_COTACOES_CARTEIRA_ENABLED=true` no `.env` (padrão `false`; rode `php artisan config:clear`
 depois de mudar, se houver cache de config).
 
 O servidor precisa de uma linha
@@ -428,10 +428,10 @@ no crontab para o scheduler e do pacote `librsvg2-bin` (mais uma fonte com ▲/�
 * * * * * cd /CAMINHO/Sentinel && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Variáveis no `.env`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (id numérico ou `@canal`; num canal,
-o bot precisa ser administrador), `TELEGRAM_COTACOES_CARTEIRA` (liga a imagem por coleta) e, se
-preciso, `RSVG_CONVERT_BIN`. O nome antigo
-`TELEGRAM_API_KEY` ainda é aceito.
+Variáveis no `.env`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID` (id numérico ou `@canal`; num canal,
+o bot precisa ser administrador), `TELEGRAM_COTACOES_CARTEIRA_ENABLED` (liga a imagem por coleta) e, se
+preciso, `RSVG_CONVERT_BIN`. Só esses nomes são lidos; o canal de log `telegram`
+(`config/logging.php`) usa as mesmas duas primeiras.
 
 ### 5.4 Sincronização dev → produção
 

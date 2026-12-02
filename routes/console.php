@@ -59,7 +59,7 @@ Schedule::command('carteira:analise-telegram mes')
 // Não envia coleta em andamento, abortada, manual de poucos tickers, backfill nem
 // em feriado (sem pregão REGULAR no dia). O marcador da última coleta tratada fica em
 // storage/app/private/telegram/cotacoes-carteira.json.
-// Desligada por padrão: TELEGRAM_COTACOES_CARTEIRA=true no .env liga o envio.
+// Desligada por padrão: TELEGRAM_COTACOES_CARTEIRA_ENABLED=true no .env liga o envio.
 // Em segundo plano para não atrasar as rotinas da análise no mesmo schedule:run.
 
 Schedule::command('carteira:cotacoes-telegram')

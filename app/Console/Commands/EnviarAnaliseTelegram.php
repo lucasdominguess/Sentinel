@@ -54,7 +54,7 @@ class EnviarAnaliseTelegram extends Command
 
         $dryRun = (bool) $this->option('dry-run');
         if (!$dryRun && !$telegram->configurado()) {
-            $this->error('Telegram não configurado: defina TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID no .env.');
+            $this->error('Telegram não configurado: defina TELEGRAM_BOT_TOKEN e TELEGRAM_CHANNEL_ID no .env.');
             return self::FAILURE;
         }
 

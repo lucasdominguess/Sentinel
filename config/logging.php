@@ -132,8 +132,8 @@ return [
             'level' => env('LOG_LEVEL', 'critical'),
             'handler' => Monolog\Handler\TelegramBotHandler::class,
             'with' => [
-                'apiKey' => env('TELEGRAM_API_KEY'),
-                'channel' => env('TELEGRAM_CHAT_ID'),
+                'apiKey' => env('TELEGRAM_BOT_TOKEN'),
+                'channel' => env('TELEGRAM_CHANNEL_ID'),
             ],
         ],
 

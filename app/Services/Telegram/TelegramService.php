@@ -53,7 +53,7 @@ class TelegramService implements TelegramServiceInterface
     private function chamar(string $metodo, ?callable $preparar, array $campos): Response
     {
         if (!$this->configurado()) {
-            throw new RuntimeException('Telegram não configurado: defina TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID no .env.');
+            throw new RuntimeException('Telegram não configurado: defina TELEGRAM_BOT_TOKEN e TELEGRAM_CHANNEL_ID no .env.');
         }
 
         $http = Http::timeout(30)->retry(2, 2000, throw: false);

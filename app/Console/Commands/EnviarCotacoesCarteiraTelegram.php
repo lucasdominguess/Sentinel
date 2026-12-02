@@ -11,7 +11,7 @@ use Throwable;
 
 /**
  * Envia ao Telegram a imagem das cotações da carteira na última coleta concluída.
- * Agendado a cada minuto em routes/console.php (liga com TELEGRAM_COTACOES_CARTEIRA):
+ * Agendado a cada minuto em routes/console.php (liga com TELEGRAM_COTACOES_CARTEIRA_ENABLED):
  * só envia quando há coleta nova, uma vez por coleta. Com --dry-run só gera o PNG/SVG
  * em storage/app/telegram, sem enviar nem gravar o marcador.
  */
@@ -50,7 +50,7 @@ class EnviarCotacoesCarteiraTelegram extends Command
         }
 
         if (!$dryRun && !$telegram->configurado()) {
-            $this->error('Telegram não configurado: defina TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID no .env.');
+            $this->error('Telegram não configurado: defina TELEGRAM_BOT_TOKEN e TELEGRAM_CHANNEL_ID no .env.');
             return self::FAILURE;
         }
 

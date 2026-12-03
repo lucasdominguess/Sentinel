@@ -218,4 +218,151 @@ class BannerCotacoesCarteiraTest extends TestCase
         $this->assertFileExists(storage_path('app/telegram/cotacoes-carteira-7.svg'));
         $this->assertFalse(File::exists(storage_path('app/telegram/cotacoes-carteira-7.png')));
     }
+
+    // Redesenho do cartão por ativo: sem faixa de 52 semanas, mín/máx do dia só como valores
+    public function test_svg_nao_tem_faixa_de_52_semanas_nem_marcador_de_preco(): void
+    {
+        $svg = $this->banner()->svg($this->relatorio(3));
+
+        $this->assertStringNotContainsString('52 sem', $svg);
+        $this->assertStringNotContainsString('<circle', $svg);
+    }
+
+    public function test_svg_mostra_minimo_e_maximo_do_dia_como_valores_com_rotulo(): void
+    {
+        $ativos = [
+            $this->ativo(1, true, ['minima_dia' => 57.25, 'maxima_dia' => 61.75]),
+            $this->ativo(2, true, ['minima_dia' => 40.5, 'maxima_dia' => 42.0]),
+        ];
+
+        $svg = $this->banner()->svg($this->relatorio(2, 0, $ativos));
+
+        $this->assertSame(2, substr_count($svg, 'MÍN. DIA'));
+        $this->assertSame(2, substr_count($svg, 'MÁX. DIA'));
+        $this->assertStringContainsString('57,25', $svg);
+        $this->assertStringContainsString('61,75', $svg);
+        $this->assertStringContainsString('40,50', $svg);
+        $this->assertStringContainsString('42,00', $svg);
+    }
+
+    public function test_ativo_sem_cotacao_mostra_o_aviso_no_lugar_dos_numeros_do_dia(): void
+    {
+        $ativos = [$this->ativo(1), $this->ativo(3, false)];
+
+        $svg = $this->banner()->svg($this->relatorio(2, 0, $ativos));
+
+        $this->assertStringContainsString('sem cotação nesta coleta · última 10:01', $svg);
+        $this->assertSame(1, substr_count($svg, 'sem cotação nesta coleta'));
+        $this->assertSame(1, substr_count($svg, 'MÍN. DIA'), 'só o ativo com cotação mostra a mínima do dia');
+        $this->assertStringContainsString('opacity="0.45"', $svg);
+    }
+
+    public function test_lista_vazia_mostra_aviso_de_nenhum_ativo(): void
+    {
+        // Sem a lista explícita, relatorio(0) passaria por range(1, 0), que devolve [1, 0]
+        $svg = $this->banner()->svg($this->relatorio(0, 0, []));
+
+        $this->assertStringContainsString('Nenhum ativo da carteira nesta coleta.', $svg);
+        $this->assertStringNotContainsString('MÍN. DIA', $svg);
+    }
+
+    public function test_mais_ativos_no_painel_no_singular_e_no_plural(): void
+    {
+        $this->assertStringContainsString('+1 ativo no painel', $this->banner()->svg($this->relatorio(2, 1)));
+        $this->assertStringContainsString('+5 ativos no painel', $this->banner()->svg($this->relatorio(2, 5)));
+        $this->assertStringNotContainsString('no painel', $this->banner()->svg($this->relatorio(2, 0)));
+    }
+
+    public function test_cartao_mostra_cotas_pm_valorizacao_e_ultimo_provento(): void
+    {
+        $svg = $this->banner()->svg($this->relatorio(1));
+
+        $this->assertStringContainsString('10 cotas × PM R$ 50,00', $svg);
+        $this->assertStringContainsString('▲ +20,00%', $svg);
+        $this->assertStringContainsString('último provento R$ 0,50 · 01/10/2026', $svg);
+    }
+
+    public function test_cartao_sem_provento_mostra_o_aviso(): void
+    {
+        $ativos = [$this->ativo(1, true, ['ultimo_dividendo' => null, 'ultimo_dividendo_data' => null])];
+
+        $svg = $this->banner()->svg($this->relatorio(1, 0, $ativos));
+
+        $this->assertStringContainsString('sem provento registrado', $svg);
+    }
+
+    public function test_renderiza_sem_erro_com_campos_nulos(): void
+    {
+        $ativos = [
+            $this->ativo(1, true, [
+                'abertura' => null, 'minima_dia' => null, 'maxima_dia' => null,
+                'volume' => null, 'volume_medio' => null,
+                'dividend_yield' => null, 'preco_lucro' => null,
+                'ultimo_dividendo' => null, 'ultimo_dividendo_data' => null,
+                'preco_medio' => null, 'quantidade' => null, 'valorizacao_pct' => null,
+                'variacao_dia_pct' => null, 'variacao_dia_reais' => null,
+            ]),
+            $this->ativo(2, false, [
+                'capturado_em' => null, 'preco' => null, 'nome' => null, 'quantidade' => null,
+                'preco_medio' => null, 'variacao_dia_pct' => null, 'variacao_dia_reais' => null,
+            ]),
+        ];
+        $relatorio = $this->relatorio(2, 0, $ativos);
+        $relatorio['totais']['variacao_dia'] = null;
+        $relatorio['totais']['variacao_dia_pct'] = null;
+        $relatorio['totais']['valorizacao_pct'] = null;
+
+        $svg = $this->banner()->svg($relatorio);
+
+        $this->assertStringContainsString('sem provento registrado', $svg);
+        $this->assertStringContainsString('sem cotação nesta coleta · última —', $svg);
+        $this->assertStringContainsString('—', $svg);
+    }
+
+    public function test_svg_e_xml_bem_formado_nos_cenarios_principais(): void
+    {
+        $cenarios = [
+            'um ativo' => $this->relatorio(1),
+            'oito ativos' => $this->relatorio(8),
+            'vinte com ocultos' => $this->relatorio(20, 5),
+            'sem ativos' => $this->relatorio(0, 0, []),
+            'ativo sem cotação' => $this->relatorio(2, 0, [$this->ativo(1), $this->ativo(2, false)]),
+        ];
+
+        libxml_use_internal_errors(true);
+        try {
+            foreach ($cenarios as $nome => $relatorio) {
+                $dom = new \DOMDocument();
+                $ok = $dom->loadXML($this->banner()->svg($relatorio));
+                $erros = array_map(fn ($e) => trim($e->message), libxml_get_errors());
+                libxml_clear_errors();
+
+                $this->assertTrue($ok, "SVG mal formado em '{$nome}': " . implode(' | ', $erros));
+            }
+        } finally {
+            libxml_use_internal_errors(false);
+        }
+    }
+
+    public function test_topo_e_rodape_continuam_no_banner(): void
+    {
+        $svg = $this->banner()->svg($this->relatorio(2, 1));
+
+        foreach ([
+            'Coleta das 10h00',
+            'novembro',
+            'R$ 15.000,00',
+            'PATRIMÔNIO',
+            'VARIAÇÃO DO DIA',
+            'VS. PREÇO MÉDIO',
+            ' em alta',
+            ' em queda',
+            '2 de 3 ativos atualizados',
+            'Coleta #7 · 2 ok · 0 com falha',
+            'posição pelas movimentações até hoje',
+            '+1 ativo no painel',
+        ] as $trecho) {
+            $this->assertStringContainsString($trecho, $svg);
+        }
+    }
 }
